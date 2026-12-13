@@ -5,14 +5,16 @@ def balances_for(expenses, members):
     balances = {member: 0 for member in members}
     for expense in expenses:
         cents = parse_rupees(expense["amount"])
-        amount = cents // 100
         participants = expense["participants"] or list(members)
-        if amount <= 0:
-            continue
-        base_share, remainder = divmod(amount, len(participants))
-        balances[expense["payer"]] += amount
+        whole_rupees, paisa = divmod(cents, 100)
+        base_rupees, rupee_remainder = divmod(whole_rupees, len(participants))
+        base_paisa, paisa_remainder = divmod(paisa, len(participants))
+
+        balances[expense["payer"]] += cents
         for index, person in enumerate(participants):
-            share = base_share + (1 if index < remainder else 0)
+            share = base_rupees * 100 + base_paisa
+            share += 100 if index < rupee_remainder else 0
+            share += 1 if index < paisa_remainder else 0
             balances[person] -= share
     return balances
 
@@ -28,7 +30,7 @@ def settle(expenses, members):
         debtor, owed = debtors[i]
         creditor, due = creditors[j]
         paid = min(owed, due)
-        transfers.append({"from": debtor, "to": creditor, "amount": f"{paid:.2f}"})
+        transfers.append({"from": debtor, "to": creditor, "amount": f"{paid // 100}.{paid % 100:02d}"})
         owed -= paid
         due -= paid
         debtors[i] = (debtor, owed)

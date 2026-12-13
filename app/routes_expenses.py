@@ -23,7 +23,9 @@ def _check_expense(payload, members):
     raw_amount = payload.get("amount")
     cents = parse_rupees(raw_amount)
     amount = f"{cents // 100}.{cents % 100:02d}"
-    description = payload.get("description") or ""
+    if "description" not in payload:
+        raise ValueError("description")
+    description = payload["description"]
     if not isinstance(description, str):
         raise ValueError("description")
     chosen = payload.get("participants")
