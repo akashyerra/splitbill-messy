@@ -47,7 +47,8 @@ def test_names_with_apostrophes_are_preserved(tmp_path, monkeypatch):
 
     assert response.status_code == 201
     assert response.json()["participants"] == ["O'Brien", "Asha"]
-    assert client.get(f"/groups/{response.json()['id']}").json()["participants"] == ["O'Brien", "Asha"]
+    retrieved = client.get(f"/groups/{response.json()['id']}")
+    assert retrieved.json()["participants"] == ["O'Brien", "Asha"]
 
 
 def test_omitted_participants_uses_group_order(tmp_path, monkeypatch):

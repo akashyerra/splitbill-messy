@@ -63,13 +63,18 @@ def get_group(group_id):
         (group_id,),
     ).fetchall()
     conn.close()
-    return {"id": row["id"], "name": row["name"], "participants": [item["name"] for item in members]}
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "participants": [item["name"] for item in members],
+    }
 
 
 def insert_expense(group_id, payer, amount, description, participants):
     conn = get_conn()
     conn.execute(
-        "INSERT INTO expenses (group_id, payer, amount, description) VALUES (?, ?, ?, ?)",
+        "INSERT INTO expenses "
+        "(group_id, payer, amount, description) VALUES (?, ?, ?, ?)",
         (group_id, payer, amount, description),
     )
     expense_id = conn.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]

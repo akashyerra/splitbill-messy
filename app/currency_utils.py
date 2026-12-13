@@ -1,6 +1,5 @@
 import re
 
-
 _MONEY_PATTERN = re.compile(r"^(?:0|[1-9]\d*)\.\d{2}$")
 
 
@@ -30,5 +29,7 @@ def as_money(value):
         return f"{cents // 100}.{cents % 100:02d}"
     if isinstance(value, (int, float)):
         cents = int(round(float(value) * 100))
-        return f"{cents // 100}.{cents % 100:02d}" if cents >= 0 else f"-{(-cents) // 100}.{(-cents) % 100:02d}"
+        if cents >= 0:
+            return f"{cents // 100}.{cents % 100:02d}"
+        return f"-{(-cents) // 100}.{(-cents) % 100:02d}"
     raise ValueError("amount")

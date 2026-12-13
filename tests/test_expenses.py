@@ -26,7 +26,12 @@ def test_settlement_assigns_remaining_rupee_to_earlier_names(tmp_path, monkeypat
 
     response = client.post(
         f"/groups/{group_id}/expenses",
-        json={"payer": "Asha", "amount": "100.00", "description": "Dinner", "participants": ["Dev", "Rhea", "Asha"]},
+        json={
+            "payer": "Asha",
+            "amount": "100.00",
+            "description": "Dinner",
+            "participants": ["Dev", "Rhea", "Asha"],
+        },
     )
 
     assert response.status_code == 201
@@ -76,7 +81,12 @@ def test_unknown_participant_and_self_only_expense(tmp_path, monkeypatch):
     )
     self_only = client.post(
         f"/groups/{group_id}/expenses",
-        json={"payer": "Asha", "amount": "20.00", "description": "own meal", "participants": ["Asha"]},
+        json={
+            "payer": "Asha",
+            "amount": "20.00",
+            "description": "own meal",
+            "participants": ["Asha"],
+        },
     )
 
     assert unknown_participant.status_code in (400, 422)
